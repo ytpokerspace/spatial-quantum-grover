@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGL2 Spatial Grover capability probe</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 3rem auto; padding: 0 1rem; }
+    .ok { color: #087a35; } .fail { color: #b42318; }
+    code { background: #f1f3f5; padding: .1rem .3rem; }
+  </style>
+</head>
+<body>
+  <h1>WebGL2 capability probe</h1>
+  <p>This page checks the WebGL2 3D texture API and floating-point color-buffer extension required by the shader experiment.</p>
+  <pre id="results">Checking…</pre>
+  <script>
+    (() => {
+      const output = document.getElementById('results');
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2', { antialias: false });
+      if (!gl) {
+        output.className = 'fail';
+        output.textContent = 'WebGL2: unavailable';
+        return;
+      }
+      const has3D = typeof gl.texImage3D === 'function' && gl.TEXTURE_3D !== undefined;
+      const floatExtension = gl.getExtension('EXT_color_buffer_float');
+      const lines = [
+        `WebGL2: available (${gl.getParameter(gl.VERSION)})`,
+        `TEXTURE_3D / texImage3D: ${has3D ? 'supported' : 'unavailable'}`,
+        `EXT_color_buffer_float: ${floatExtension ? 'supported' : 'unavailable'}`,
+        `RGBA32F render target: ${floatExtension && has3D ? 'extension and 3D API present; framebuffer completeness must be checked by the application' : 'not ready'}`
+      ];
+      output.className = has3D && floatExtension ? 'ok' : 'fail';
+      output.textContent = lines.join('\n');
+    })();
+  </script>
+</body>
+</html>
